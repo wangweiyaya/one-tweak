@@ -12,15 +12,21 @@ jobs:
           git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
           make -C /tmp/ldid -j4
           sudo cp /tmp/ldid/ldid /usr/local/bin/ldid
-          ldid -v || true
       - name: theos
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
-      - name: sdks
+      - name: sdk
         run: |
-          git clone --depth 1 https://github.com/theos/sdks.git $HOME/theos/sdks
-          ls $HOME/theos/sdks | head
+          cd $HOME/theos
+          mkdir -p sdks
+          cd sdks
+          git init -q
+          git remote add origin https://github.com/theos/sdks.git
+          git config core.sparseCheckout true
+          echo "iPhoneOS16.5.sdk/*" > .git/info/sparse-checkout
+          git pull -q --depth 1 origin master
+          ls -d $HOME/theos/sdks/*.sdk
       - name: build
         run: |
           make TARGET=iphone:clang:latest:15.0 ARCHS=arm64

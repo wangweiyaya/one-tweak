@@ -8,7 +8,7 @@ jobs:
       - name: deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang make git curl xz-utils build-essential libplist++-dev libssl-dev zlib1g-dev
+          sudo apt-get install -y clang make git curl xz-utils build-essential libplist-dev libplist++-dev libssl-dev zlib1g-dev
           git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
           make -C /tmp/ldid -j4
           sudo cp /tmp/ldid/ldid /usr/local/bin/ldid

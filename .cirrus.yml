@@ -1,0 +1,13 @@
+task:
+  name: build-dylib
+  macos_instance:
+    image: ghcr.io/cirruslabs/macos-sonoma-base:latest
+  env:
+    THEOS: /tmp/theos
+  install_script: |
+    brew install ldid xz || true
+    git clone --recursive --depth 1 https://github.com/theos/theos.git $THEOS
+  build_script: |
+    make
+  dylib_artifact:
+    path: .theos/obj/OneTweak.dylib

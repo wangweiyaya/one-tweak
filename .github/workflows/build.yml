@@ -19,11 +19,11 @@ jobs:
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
       - name: sdks
         run: |
-          git clone --depth 1 https://github.com/theos/sdks.git $HOME/sdks
-          ls $HOME/sdks | head
+          git clone --depth 1 https://github.com/theos/sdks.git $HOME/theos/sdks
+          ls $HOME/theos/sdks | head
       - name: build
         run: |
-          make SDKROOT=$HOME/sdks/iPhoneOS16.5.sdk TARGET=iphone:clang:latest:15.0 ARCHS=arm64
+          make TARGET=iphone:clang:latest:15.0 ARCHS=arm64
       - name: out
         run: |
           mkdir -p out

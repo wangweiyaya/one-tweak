@@ -8,19 +8,20 @@ jobs:
       - name: deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang make git curl xz-utils build-essential libplist-dev libplist++-dev libssl-dev zlib1g-dev
+          sudo apt-get install -y clang lld make git curl xz-utils build-essential perl fakeroot \
+            libplist-dev libplist++-dev libssl-dev zlib1g-dev libc++-dev libc++abi-dev dpkg
           git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
           make -C /tmp/ldid -j4
           sudo cp /tmp/ldid/ldid /usr/local/bin/ldid
+          which clang; clang --version | head -1
       - name: theos
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          mkdir -p $HOME/theos/bin
       - name: sdk
         run: |
-          cd $HOME/theos
-          mkdir -p sdks
-          cd sdks
+          mkdir -p $HOME/theos/sdks && cd $HOME/theos/sdks
           git init -q
           git remote add origin https://github.com/theos/sdks.git
           git config core.sparseCheckout true
@@ -28,8 +29,11 @@ jobs:
           git pull -q --depth 1 origin master
           ls -d $HOME/theos/sdks/*.sdk
       - name: build
+        env:
+          CC: clang
+          CXX: clang++
         run: |
-          make TARGET=iphone:clang:latest:15.0 ARCHS=arm64
+          make TARGET=iphone:clang:16.5:15.0 ARCHS=arm64 messages=yes 2>&1 | tail -40
       - name: out
         run: |
           mkdir -p out

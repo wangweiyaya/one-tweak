@@ -8,7 +8,11 @@ jobs:
       - name: deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang make git curl xz-utils libplist-utils ldid
+          sudo apt-get install -y clang make git curl xz-utils build-essential libplist++-dev libssl-dev zlib1g-dev
+          git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
+          make -C /tmp/ldid -j4
+          sudo cp /tmp/ldid/ldid /usr/local/bin/ldid
+          ldid -v || true
       - name: theos
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
@@ -16,10 +20,9 @@ jobs:
       - name: sdks
         run: |
           git clone --depth 1 https://github.com/theos/sdks.git $HOME/sdks
-          echo "SYSROOT=$HOME/sdks/iPhoneOS16.5.sdk" >> $GITHUB_ENV
+          ls $HOME/sdks | head
       - name: build
         run: |
-          ls $HOME/sdks
           make SDKROOT=$HOME/sdks/iPhoneOS16.5.sdk TARGET=iphone:clang:latest:15.0 ARCHS=arm64
       - name: out
         run: |

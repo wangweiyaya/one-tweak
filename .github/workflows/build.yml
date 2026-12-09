@@ -13,12 +13,15 @@ jobs:
           git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
           make -C /tmp/ldid -j4
           sudo cp /tmp/ldid/ldid /usr/local/bin/ldid
-          which clang; clang --version | head -1
       - name: theos
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
-          mkdir -p $HOME/theos/bin
+          mkdir -p $HOME/theos/toolchain/linux/iphone/bin
+          ln -sf $(which clang) $HOME/theos/toolchain/linux/iphone/bin/clang
+          ln -sf $(which clang++) $HOME/theos/toolchain/linux/iphone/bin/clang++
+          ln -sf /usr/local/bin/ldid $HOME/theos/toolchain/linux/iphone/bin/ldid
+          ls -l $HOME/theos/toolchain/linux/iphone/bin
       - name: sdk
         run: |
           mkdir -p $HOME/theos/sdks && cd $HOME/theos/sdks
@@ -29,11 +32,7 @@ jobs:
           git pull -q --depth 1 origin master
           ls -d $HOME/theos/sdks/*.sdk
       - name: build
-        env:
-          CC: clang
-          CXX: clang++
-        run: |
-          make TARGET=iphone:clang:16.5:15.0 ARCHS=arm64 messages=yes 2>&1 | tail -40
+        run: make TARGET=iphone:clang:16.5:15.0 ARCHS=arm64
       - name: out
         run: |
           mkdir -p out

@@ -1,0 +1,9 @@
+Package: com.one.tweak
+Name: ONE NAS Upload
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 给原版 ONE 增加群晖 NAS 自动上传、上传记录与悬浮入口
+Maintainer: one
+Author: one
+Section: Tweaks
+Depends: mobilesubstrate

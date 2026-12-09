@@ -1,32 +1,31 @@
 name: build-dylib
-
-on:
-  push:
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install Theos
+      - name: deps
         run: |
-          brew install ldid xz
-          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          sudo apt-get update
+          sudo apt-get install -y clang make git curl xz-utils libplist-utils ldid
+      - name: theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
-
-      - name: Build
+      - name: sdks
         run: |
-          make clean || true
-          make
-
-      - name: Collect dylib
+          git clone --depth 1 https://github.com/theos/sdks.git $HOME/sdks
+          echo "SYSROOT=$HOME/sdks/iPhoneOS16.5.sdk" >> $GITHUB_ENV
+      - name: build
+        run: |
+          ls $HOME/sdks
+          make SDKROOT=$HOME/sdks/iPhoneOS16.5.sdk TARGET=iphone:clang:latest:15.0 ARCHS=arm64
+      - name: out
         run: |
           mkdir -p out
           find . -name "OneTweak.dylib" -exec cp {} out/ \;
           ls -l out
-
       - uses: actions/upload-artifact@v4
         with:
           name: OneTweak-dylib
